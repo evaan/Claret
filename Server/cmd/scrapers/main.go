@@ -51,6 +51,7 @@ func Scrape(db *gorm.DB, webhookUrl string, scrapeAll bool, rdb *redis.Client) {
 		logger.Printf("Unable to fetch semesters: %v", err)
 		return
 	}
+	logger.Printf("Discovered %d semesters (SCRAPER_ALL=%t)", len(semesters), scrapeAll)
 
 	for _, semester := range semesters {
 		if semester.ViewOnly && !scrapeAll {

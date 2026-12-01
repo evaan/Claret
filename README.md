@@ -7,3 +7,23 @@ A schedule builder for Memorial University students, with course search, instruc
 
 - `Server/` — Go API and scrapers.
 - `ScheduleBuilder/` — React frontend built with Bun.
+
+## Scraping all semesters with Docker Compose
+
+`compose.yml` enables `SCRAPER_ALL=true`, including all archived/View Only
+semesters available from MUN's Self-Service catalog. Semester discovery follows
+every page of the upstream term list; terms no longer exposed by MUN cannot be
+scraped.
+
+Rebuild the server to apply scraper changes and start a catalog run:
+
+```sh
+docker compose up -d --build server
+docker compose logs -f server
+```
+
+Look for `Discovered N semesters (SCRAPER_ALL=true)` and `Processing semester`
+in the logs. The initial historical backfill can take a long time. Already
+stored View Only catalogs are skipped on subsequent runs. Catalogs refresh on
+startup and Mondays at 05:30 in the configured timezone; startup runs during
+MUN's 03:00–04:59 maintenance window are skipped.

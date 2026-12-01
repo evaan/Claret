@@ -49,6 +49,7 @@ services:
       POSTGRES_URL: "postgresql://postgres:admin@postgres:5432/claret"
       REDIS_URL: "redis:6379"
       SCRAPER_ENABLED: "true"
+      # Include every archived/View Only semester exposed by MUN.
       SCRAPER_ALL: "true"
       SCRAPER_WEBHOOK_URL: ${WEBHOOK_URL}
       API_ENABLED: "true"
