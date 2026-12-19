@@ -47,7 +47,6 @@ export default function SectionModal(props: {isOpen: boolean; onHide: () => void
                     {section.type && <div><dt>Type</dt><dd>{section.type}</dd></div>}
                     {section.instructionalMethod && <div><dt>Delivery</dt><dd>{section.instructionalMethod}</dd></div>}
                     {section.campus && <div><dt>Campus</dt><dd>{section.campus}</dd></div>}
-                    {section.partOfTerm && <div><dt>Part of term</dt><dd>{section.partOfTerm}</dd></div>}
                     {seating ? <>
                         <div><dt>Seats available</dt><dd className={
                             availableSeats(seating) <= 0 ? "seats-unavailable"
