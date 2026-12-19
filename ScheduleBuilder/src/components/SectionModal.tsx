@@ -21,8 +21,6 @@ export default function SectionModal(props: {isOpen: boolean; onHide: () => void
     const seating = seatings.find(seating => seating.crn === section.crn);
     const online = isOnline(section);
     const meetings = times.filter(time => time.crn === section.crn && (!online || !isUnscheduled(time)));
-    const updatedAt = seating?.updatedAt ? new Date(seating.updatedAt) : null;
-    const hasTimestamp = updatedAt !== null && !Number.isNaN(updatedAt.getTime()) && updatedAt.getFullYear() > 2000;
 
     function toggleCourse() {
         const nextCourses = selected
@@ -62,9 +60,6 @@ export default function SectionModal(props: {isOpen: boolean; onHide: () => void
                             {seating.crossListAvailable ?? "Unknown"} / {seating.crossListCapacity}
                             {seating.crossListCount != null && ` (${seating.crossListCount} enrolled)`}
                         </dd></div>}
-                        <div><dt>Updated</dt><dd className="detail-muted">
-                            {hasTimestamp ? moment(updatedAt).format("h:mm A") : "Unavailable"}
-                        </dd></div>
                     </> : <div><dt>Seats available</dt><dd className="detail-muted">Unavailable</dd></div>}
 
                     <div><dt>Instructors</dt><dd>
