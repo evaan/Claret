@@ -149,7 +149,6 @@ export default function App() {
                             {semesters.length === 0 && <option value="" />}
                             {semesters.map(semester => <option value={semester.id} key={semester.id}>{semester.name}</option>)}
                         </Form.Select>
-                        {selectedSemester?.viewOnly && <p className="detail-muted mt-2">Archived semester. Availability may be out of date.</p>}
                         <SearchBar />
                         {loading && <div className="course-list-placeholder placeholder-glow" role="status">
                             <span className="visually-hidden">Loading courses…</span>
