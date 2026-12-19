@@ -23,7 +23,11 @@ docker compose logs -f server
 ```
 
 Look for `Discovered N semesters (SCRAPER_ALL=true)` and `Processing semester`
-in the logs. The initial historical backfill can take a long time. Already
-stored View Only catalogs are skipped on subsequent runs. Catalogs refresh on
-startup and Mondays at 05:30 in the configured timezone; startup runs during
-MUN's 03:00–04:59 maintenance window are skipped.
+in the logs. The initial historical backfill can take a long time. Only verified
+complete View Only catalogs are skipped on subsequent runs; legacy and incomplete
+catalogs are retried. Some archived MI sections have broken faculty-name lookups
+in Banner: these retain any existing meetings/instructors without blocking the
+rest of the semester. Missing details are not treated as an empty schedule.
+The completeness flag is added by the server's default automatic migration.
+Catalogs refresh on startup and Mondays at 05:30 in the configured timezone;
+startup runs during MUN's 03:00–04:59 maintenance window are skipped.

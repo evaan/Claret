@@ -1,6 +1,7 @@
 package scrapers
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"html"
@@ -10,8 +11,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/PuerkitoBio/goquery"
 	"github.com/evaan/Claret/internal/util"
 )
+
+// ErrFacultyNameUnavailable identifies Banner's broken faculty-name lookup.
+// It does not imply that the section has no meetings or instructors.
+var ErrFacultyNameUnavailable = errors.New("Self-Service could not resolve a faculty name")
 
 func GetCourses(client *http.Client, semester util.Semester) ([]util.Course, []util.CourseSeating, error) {
 	err := SaveTerm(client, semester)
@@ -155,13 +161,24 @@ func getMeetingTimes(client *http.Client, semester util.Semester, crn string) ([
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode != 200 {
-		return nil, nil, errors.New("Recieved status code " + strconv.Itoa(resp.StatusCode) + " when requesting course info")
-	}
-
 	body, err := util.ReadBody(resp.Body)
 	if err != nil {
 		return nil, nil, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		// Some archived MI sections fail before Banner can return any meetings.
+		// Only this known data error is recoverable; outages must still abort.
+		if resp.StatusCode == http.StatusInternalServerError {
+			doc, parseErr := goquery.NewDocumentFromReader(bytes.NewReader(body))
+			if parseErr == nil {
+				message, _ := doc.Find(`meta[name="errorMessage"]`).Attr("content")
+				if strings.HasPrefix(message, "*ERROR* Name with rule STU-LF not found for ID:") {
+					return nil, nil, ErrFacultyNameUnavailable
+				}
+			}
+		}
+		return nil, nil, errors.New("Received status code " + strconv.Itoa(resp.StatusCode) + " when requesting course info")
 	}
 
 	var meetingTimes struct {

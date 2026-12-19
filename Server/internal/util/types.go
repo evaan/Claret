@@ -9,6 +9,8 @@ type Semester struct {
 	Medicine bool   `gorm:"not null" json:"medicine"`
 	MI       bool   `gorm:"not null" json:"mi"`
 	ViewOnly bool   `gorm:"not null" json:"viewOnly"`
+	// Legacy and partially fetched catalogs must be retried, even when archived.
+	CatalogComplete bool `gorm:"not null;default:false" json:"-"`
 }
 
 type Subject struct {
