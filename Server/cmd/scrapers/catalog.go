@@ -18,16 +18,16 @@ import (
 // retain their last good values; unexpected failures abort the replacement.
 func scrapeSemester(db *gorm.DB, client *http.Client, semester util.Semester) (int, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	var previous []util.Course
-	err := db.WithContext(ctx).Where("semester_id = ?", semester.ID).Find(&previous).Error
-	if err == nil && semester.ViewOnly && len(previous) > 0 {
-		var stored util.Semester
-		err = db.WithContext(ctx).Select("catalog_complete").Where("id = ?", semester.ID).Find(&stored).Error
-		if err == nil && stored.CatalogComplete {
+	if semester.ViewOnly {
+		var count int64
+		err := db.WithContext(ctx).Model(&util.Semester{}).Where("id = ?", semester.ID).Count(&count).Error
+		if err != nil || count > 0 {
 			cancel()
-			return 0, nil
+			return 0, err
 		}
 	}
+	var previous []util.Course
+	err := db.WithContext(ctx).Where("semester_id = ?", semester.ID).Find(&previous).Error
 	cancel()
 	if err != nil {
 		return 0, err

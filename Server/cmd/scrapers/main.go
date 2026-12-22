@@ -62,6 +62,9 @@ func Scrape(db *gorm.DB, webhookUrl string, scrapeAll bool, rdb *redis.Client) {
 			logger.Printf("Keeping last good catalog for %d: %v", semester.ID, err)
 			continue
 		}
+		if count == 0 {
+			continue
+		}
 		coursesScraped += count
 		cacheCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 		if err := rdb.Del(cacheCtx, "frontend:v2:"+strconv.Itoa(semester.ID)).Err(); err != nil {
