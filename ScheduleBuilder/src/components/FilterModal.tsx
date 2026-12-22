@@ -67,7 +67,6 @@ export default function FilterModal(props: { onHide: () => void }) {
                         {days.map(([value, label]) => <Form.Check key={value} id={`filter-day-${value}`} label={label}
                             checked={draft.days.includes(value)} onChange={() => toggle("days", value)} />)}
                     </div>
-                    <p className="detail-muted">Any selected day. Leave blank for all.</p>
                 </fieldset>
                 <Row className="g-3 mb-3">
                     <Col xs={6}>
@@ -80,9 +79,9 @@ export default function FilterModal(props: { onHide: () => void }) {
                         <Form.Control id="filter-end" type="time" value={draft.endsBefore} isInvalid={invalidTime}
                             onChange={event => update("endsBefore", event.target.value)} />
                     </Col>
-                    <Col xs={12} className="mt-1">
-                        <p className="detail-muted">{invalidTime ? "End time must be after start time." : "All scheduled meetings must fit. Unscheduled sections are excluded when a time is set."}</p>
-                    </Col>
+                    {invalidTime && <Col xs={12} className="mt-1">
+                        <p className="detail-muted">End time must be after start time.</p>
+                    </Col>}
                     <Col xs={6}>
                         <Form.Label htmlFor="filter-min-credits">Min. credits</Form.Label>
                         <Form.Control id="filter-min-credits" type="number" min="0" step="any" placeholder="Any"

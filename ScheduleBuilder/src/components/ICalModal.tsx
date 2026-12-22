@@ -27,10 +27,8 @@ export default function ICalModal(props: { isOpen: boolean; onHide: () => void }
                 <CloseButton onClick={() => props.onHide()}/>
             </ModalHeader>
             <ModalBody>
-                <p className="mb-3">Subscribe using this URL in your calendar app.</p>
-
-                <InputGroup className="mb-3">
-                    <Form.Control value={generateiCalURL()}/>
+                <InputGroup>
+                    <Form.Control aria-label="Calendar subscription URL" value={generateiCalURL()}/>
                     <Button variant="outline-secondary" onClick={copyURL}>
                         {isCopied ? "Copied!" : "Copy"}
                     </Button>
